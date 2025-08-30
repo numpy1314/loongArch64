@@ -4,11 +4,14 @@ mod base;
 mod mmu;
 mod ras;
 mod timer;
+mod gcsr; 
 
 pub use base::*;
 use core::fmt::{Display, Formatter};
 pub use mmu::*;
 pub use timer::*;
+pub use gcsr::*;
+pub use ras::*;
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub enum MemoryAccessType {

@@ -179,3 +179,66 @@ macro_rules! set_csr_loong_bit {
         write_csr_loong!($csr_number, tmp);
     };
 }
+
+// gcsr
+
+macro_rules! impl_read_gcsr {
+    ($csr_number:literal,$csr_ident:ident) => {
+            #[inline(always)]
+            pub fn read() -> $csr_ident {
+                $csr_ident {
+                    bits: unsafe {
+                        let bits:usize;
+                        core::arch::asm!("gcsrrd {},{}", out(reg) bits, const $csr_number);
+                        bits
+                },
+            }
+        }
+    };
+}
+
+macro_rules! impl_define_gcsr {
+    ($csr_ident:ident,$doc:expr) => {
+        #[doc = $doc]
+        #[derive(Copy, Clone)]
+        pub struct $csr_ident {
+            bits: usize,
+        }
+    };
+}
+
+#[macro_export]
+macro_rules! read_gcsr_loong {
+    ($csr_number:literal) => {
+        unsafe{
+            let bits:usize;
+            core::arch::asm!("gcsrrd {},{}", out(reg) bits, const $csr_number);
+            bits
+        }
+    };
+}
+
+#[macro_export]
+macro_rules! write_gcsr_loong {
+    ($csr_number:literal,$value:expr) => {
+      unsafe {core::arch::asm!("gcsrwr {},{}", in(reg) $value, const $csr_number);}
+    };
+}
+
+#[macro_export]
+macro_rules! set_gcsr_loong_bits {
+    ($csr_number:literal,$range:expr,$value:expr) => {
+        let mut tmp = read_gcsr_loong!($csr_number);
+        tmp.set_bits($range, $value);
+        write_gcsr_loong!($csr_number, tmp);
+    };
+}
+
+#[macro_export]
+macro_rules! set_gcsr_loong_bit {
+    ($csr_number:literal,$range:expr,$value:expr) => {
+        let mut tmp = read_gcsr_loong!($csr_number);
+        tmp.set_bit($range, $value);
+        write_gcsr_loong!($csr_number, tmp);
+    };
+}

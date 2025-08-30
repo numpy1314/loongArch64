@@ -21,7 +21,7 @@ pub fn iocsr_write_h(reg: usize, value: u16) {
 // 1
 pub fn iocsr_write_b(reg: usize, value: u8) {
     unsafe {
-        asm!("iocsrwr.b {},{}", in(reg) value, in(reg) reg);
+        asm!("iocsrwr.b {},{}", in(reg_byte) value, in(reg) reg);
     }
 }
 
@@ -29,7 +29,7 @@ pub fn iocsr_write_b(reg: usize, value: u8) {
 pub fn iocsr_read_b(reg: usize) -> u8 {
     let val: u8;
     unsafe {
-        asm!("iocsrrd.b {},{}",out(reg) val, in(reg) reg);
+        asm!("iocsrrd.b {},{}",out(reg_byte) val, in(reg) reg);
     }
     val
 }
